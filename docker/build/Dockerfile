@@ -19,6 +19,12 @@ ENV RUNTIME_ENVIRONMENT=dev
 # this is currently only used by the iwfstartup.sh file
 ENV FLAGS_PATH=/data/flags
 
+# php-fpm logging (see php-fpm.d/www.conf) - these MUST be set, php-fpm doesn't start with an empty value
+# access log: /dev/null = off, /proc/self/fd/2 = on
+ENV FPM_ACCESS_LOG=/dev/null
+# slowlog: 0 = off, e.g. 5s = log requests running longer than 5 seconds
+ENV FPM_SLOWLOG_TIMEOUT=0
+
 # Add labels
 LABEL io.web-solutions.git-branch=$GIT_BRANCH \
     io.web-solutions.git-commit=$GIT_COMMIT \
