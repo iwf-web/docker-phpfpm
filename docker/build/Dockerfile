@@ -1,4 +1,4 @@
-FROM php:8.2-fpm-bookworm
+FROM php:8.5-fpm-bookworm
 
 MAINTAINER Jens Hassler <j.hassler@iwf.ch>
 
@@ -19,23 +19,18 @@ ENV RUNTIME_ENVIRONMENT=dev
 # this is currently only used by the iwfstartup.sh file
 ENV FLAGS_PATH=/data/flags
 
+# php-fpm logging (see php-fpm.d/www.conf) - these MUST be set, php-fpm doesn't start with an empty value
+# access log: /dev/null = off, /proc/self/fd/2 = on
+ENV FPM_ACCESS_LOG=/dev/null
+# slowlog: 0 = off, e.g. 5s = log requests running longer than 5 seconds
+ENV FPM_SLOWLOG_TIMEOUT=0
+
 # Add labels
 LABEL io.web-solutions.git-branch=$GIT_BRANCH \
     io.web-solutions.git-commit=$GIT_COMMIT \
     io.web-solutions.git-is-dirty=$GIT_DIRTY \
     io.web-solutions.build-creator=$BUILD_CREATOR \
     io.web-solutions.build-number=$BUILD_NUMBER
-
-# copy assets
-COPY ./assets/ /
-RUN chmod +x /usr/local/bin/wait-for.sh && \
-    chmod +x /usr/local/bin/iwfstartup.sh && \
-    chmod +x /usr/local/bin/iwfsfconsole.sh && \
-    chmod +x /usr/local/bin/iwfcronenv.sh && \
-    chmod +x /usr/local/bin/enable-xdebug-mod && \
-    chmod +x /usr/local/bin/disable-xdebug-mod && \
-    chmod +x /usr/local/bin/update-env-file.sh && \
-    chmod +x /usr/local/bin/clear-sessions.sh
 
 # install OS updates (security fixes)
 RUN apt-get update && apt-get -y upgrade
@@ -76,7 +71,8 @@ RUN  apt-get install --no-install-recommends -y \
      netcat-openbsd \
      gnupg \
      cron \
-     procps
+     procps \
+     screen
 
 # manually setup man directories because the new PHP base image seems to use a slim debian package not including manpages
 # some package install scripts pretend they should be there
@@ -88,6 +84,7 @@ RUN apt-get --no-install-recommends install -y \
     zlib1g-dev \
     libicu-dev \
     g++ \
+    libfcgi-bin \
     libcurl4-gnutls-dev \
     libsqlite3-dev \
     libfreetype6-dev \
@@ -101,19 +98,23 @@ RUN apt-get --no-install-recommends install -y \
     docker-php-ext-install curl && \
     docker-php-ext-install pdo pdo_mysql pdo_sqlite && \
     docker-php-ext-install soap && \
-    # the "with" stuff has changed for PHP 7.4, see https://github.com/docker-library/php/pull/910#issuecomment-559383597
     docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp && \
     docker-php-ext-install gd && \
     docker-php-ext-install intl && \
     docker-php-ext-install iconv && \
     docker-php-ext-install exif && \
-    docker-php-ext-install zip && \
-    \
-    pecl install imagick && \
-    docker-php-ext-enable imagick && \
-    \
-    docker-php-ext-install opcache && \
-    docker-php-ext-enable opcache
+    docker-php-ext-install zip
+#    docker-php-ext-enable imagick && \
+#    docker-php-ext-install opcache && \ # https://tideways.com/profiler/blog/whats-new-in-php-8-5-in-terms-of-performance-debugging-and-operations
+#    docker-php-ext-enable opcache
+
+RUN ( curl -sSLf https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions -o - || echo 'return 1' ) | sh -s \
+      Imagick/imagick@14880bd
+
+# Remove ISO-2022-CN-EXT Charset (CVE-2024-2961)
+RUN sed -i '/ISO-2022-CN-EXT/s/^/#/' /usr/lib/x86_64-linux-gnu/gconv/gconv-modules.d/gconv-modules-extra.conf && \
+    iconvconfig && \
+    iconv -l | grep -E 'CN-?EXT' && exit 1 || true
 
 # Remove ISO-2022-CN-EXT Charset (CVE-2024-2961)
 RUN sed -i '/ISO-2022-CN-EXT/s/^/#/' /usr/lib/x86_64-linux-gnu/gconv/gconv-modules.d/gconv-modules-extra.conf && \
@@ -158,6 +159,17 @@ RUN     chown -R www-data:www-data /var/www
 # add cronjob for root to clean PHP session files every night (if env var CLEAR_SESSIONS_IN is set with the session files directory)
 # user's www-data cronjobs are usually overwritten by projects
 RUN (crontab -l ; echo "0 0 * * * /bin/bash /usr/local/bin/clear-sessions.sh") | crontab -
+
+# copy assets, replacing some default config files
+COPY ./assets/ /
+RUN chmod +x /usr/local/bin/wait-for.sh && \
+    chmod +x /usr/local/bin/iwfstartup.sh && \
+    chmod +x /usr/local/bin/iwfsfconsole.sh && \
+    chmod +x /usr/local/bin/iwfcronenv.sh && \
+    chmod +x /usr/local/bin/enable-xdebug-mod && \
+    chmod +x /usr/local/bin/disable-xdebug-mod && \
+    chmod +x /usr/local/bin/update-env-file.sh && \
+    chmod +x /usr/local/bin/clear-sessions.sh
 
 # www-data is default user
 USER www-data
