@@ -1,5 +1,9 @@
 # Changelog
 
+`8.5-5` (2026-12-15)
+- allow /status endpoint to be published and consumed as metrics endpoint in the cluster
+- activate the access log with metrics for each request
+
 `8.5-4` (2026-05-26)
 - fix env variable handling to support variables with '#' character / clarify env var handling in docs
 
