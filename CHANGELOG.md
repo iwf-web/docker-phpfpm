@@ -1,6 +1,6 @@
 # Changelog
 
-`8.1-13` (2026-12-15)
+`8.1-14` (2026-12-15)
 - allow /status endpoint to be published and consumed as metrics endpoint in the cluster
 - activate the access log with metrics for each request
 
