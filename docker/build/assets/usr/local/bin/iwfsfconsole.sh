@@ -1,6 +1,5 @@
 #!/bin/bash
 # use this script to execute Symfony commands in crontab
-# add required variables to dockerinit.d script 03_export_variables.sh
 
 set -a # all environment variables are automatically exported this way
 
@@ -14,8 +13,9 @@ fi
 
 PHP='/usr/local/bin/php'
 SYMFCONS='/app/bin/console'
-ENVFILE='/usr/local/bin/iwfsfconsole.env'
 
+# this file is written by update-env-file.sh called by iwfstartup.sh
+ENVFILE='/usr/local/bin/iwf.env'
 if [ -f "$ENVFILE" ]; then
     echo -e "\n==> Sourcing $ENVFILE ..."
     source "$ENVFILE"

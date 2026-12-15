@@ -1,5 +1,9 @@
 # Changelog
 
+`8.1-13` (2026-12-15)
+- allow /status endpoint to be published and consumed as metrics endpoint in the cluster
+- activate the access log with metrics for each request
+
 `8.1-12` (2026-11-20)
 - patch PHP 8.1.34 with the security backports from Ondřej Surý's php8.1 package up to 8.1.34-14 (fixes from PHP 8.2.31 to 8.2.36 and 8.3.19)
 - `session.upload_progress.enabled` is now off by default (CVE-2026-115560)
