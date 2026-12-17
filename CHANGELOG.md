@@ -1,5 +1,9 @@
 # Changelog
 
+`8.4-9` (2026-12-17)
+- fix: the merge for 8.4-8 accidentally switched the base image to PHP 8.5 (`php:8.5-fpm-bookworm`), disabled opcache and changed the imagick ref - restored PHP 8.4
+- fix: `DOCKER_LATEST_TAG` pointed to `8.5-latest` instead of `8.4-latest`
+
 `8.4-8` (2026-12-15)
 - allow /status endpoint to be published and consumed as metrics endpoint in the cluster
 - activate the access log with metrics for each request
