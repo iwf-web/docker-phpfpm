@@ -1,5 +1,8 @@
 # Changelog
 
+`8.3-9` (2026-12-17)
+- fix: `DOCKER_LATEST_TAG` pointed to `8.5-latest` instead of `8.3-latest` (introduced by the merge of the status/logging changes)
+
 `8.3-8` (2026-12-15)
 - allow /status endpoint to be published and consumed as metrics endpoint in the cluster
 - activate the access log with metrics for each request
