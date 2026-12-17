@@ -1,5 +1,9 @@
 # Changelog
 
+`8.6-3` (2026-12-17)
+- allow /status endpoint to be published and consumed as metrics endpoint in the cluster
+- activate the access log with metrics for each request
+
 `8.6-0` (2026-11-19)
 - new PHP 8.6 branch
 
